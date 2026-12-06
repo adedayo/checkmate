@@ -118,6 +118,29 @@ Or via the API when pulling scan results, depending on the route content negotia
 CheckMate runs fast on local filesystems and both public and private Git repositories (HTTPS and native SSH) without uploading code to any third-party cloud. Credentials are resolved consistently across CLI, Go SDK, SQLite/Desktop App, API, and MCP in deterministic order: explicit `git_config` service ID, host-matched `git_config` entry, explicit CLI/SDK override (`--git-token`, `--git-token-env`, `--ssh-key`), environment fallback (`CHECKMATE_GIT_TOKEN`, `GITHUB_TOKEN`, `GITLAB_TOKEN`, `CHECKMATE_SSH_KEY_PATH`, `SSH_AUTH_SOCK`), and anonymous access.
 
 - Embedded URL credentials are always stripped before logging or persisting.
+
+---
+
+## 6. Post-Quantum Cryptography (PQC) Inventory & CycloneDX 1.6 CBOM
+
+**Capabilities:**
+CheckMate includes a sibling codebase cryptographic inventory engine (`checkmate crypto scan`, Go SDK `sdk.NewCryptoScanner`, MCP tool `checkmate_crypto_scan`, and opt-in LSP diagnostics via `CHECKMATE_LSP_CRYPTO_AUDIT=true`). It separates urgent Harvest Now, Decrypt Later (HNDL) key-exchange exposure from signature migration, symmetric Grover margins, classical breaks, and crypto-agility signals across three precision tiers:
+
+1. **Tier 1 (Artifacts & Keys):** Parses X.509 PEM/DER certificates, PEM key headers, OpenSSH keys, and `.p12`/`.pfx`/`.jks` keystores without persisting or emitting raw key bytes.
+2. **Tier 2 (Dependencies & TLS/IaC Configs):** Inspects `go.mod`, `package.json`, `requirements.txt`, `pyproject.toml`, `Cargo.toml`, `pom.xml`, `build.gradle`, `Dockerfile`, Nginx, Apache, Envoy, HAProxy, Terraform KMS/ALB, and Kubernetes YAML.
+3. **Tier 3 (Prefiltered AST & Structural Source Analysis):** Uses Go's `go/ast` parser and import-gated, comment-stripped analyzers for Java/Kotlin, Python, JS/TS, C/C++ OpenSSL, and C#.
+
+**Usage Documentation:**
+```bash
+# Generate a CycloneDX 1.6 CBOM for Trawl ingestion or compliance
+checkmate crypto scan --policy nist-ir-8547 --format cbom . > cbom.json
+
+# Audit against CNSA 2.0 with governed time-boxed migration waivers
+checkmate crypto scan --policy cnsa-2.0 --waivers pqc-waivers.yaml --min-severity high --fail-on-findings .
+
+# Export SARIF 2.1.0 for GitHub Code Scanning
+checkmate crypto scan --format sarif . > crypto.sarif
+```
 - TLS certificates are verified by default (opt-in `--insecure-skip-tls` for self-signed internal servers).
 - Clone failures are surfaced explicitly with structured error kinds (`auth_failed`, `not_found`, `network`, `tls`, `invalid_url`, `io`) rather than reporting a clean 0-finding scan.
 

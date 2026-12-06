@@ -114,7 +114,7 @@ func buildCLIManifest() cliManifest {
 		Name:        common.AppName,
 		DisplayName: common.AppDisplayName,
 		Version:     appVersion,
-		Summary:     "Fast, offline, deterministic hard-coded secrets scanner with Git pre-commit hooks, SARIF 2.1.0, LSP 3.17, and MCP support.",
+		Summary:     "Fast, offline, deterministic hard-coded secrets scanner and Post-Quantum Cryptography (PQC) CBOM inventory tool with Git pre-commit hooks, SARIF 2.1.0, CycloneDX 1.6 CBOM, LSP 3.17, and MCP support.",
 		ExitCodes: map[string]string{
 			"0": "Scan succeeded with zero blocking findings (or non-gating command succeeded).",
 			"1": "Scan succeeded and found one or more unexcluded secrets at or above --min-confidence (when --fail-on-findings is enabled or via 'checkmate hook run').",
@@ -173,6 +173,11 @@ func buildCLIManifest() cliManifest {
 				Command: "checkmate account resolve https://github.com/<login> && checkmate account scan https://github.com/<login> --format agent --fail-on-findings",
 				Notes:   "Works anonymously over REST for public repositories (visibly marked potentially incomplete) or authenticated over GraphQL with GITHUB_TOKEN / --git-token / --service.",
 			},
+			{
+				Goal:    "Inventory codebase cryptography (CycloneDX 1.6 CBOM) and audit PQC readiness",
+				Command: "checkmate crypto scan --policy nist-ir-8547 --format cbom . > cbom.json",
+				Notes:   "Inspects certificates/keys, lockfiles/Dockerfiles, TLS/IaC configs, and Go/Java/Python/JS/C/C# source files. Supports --policy cnsa-2.0, --waivers, --format sarif|agent|cbom, and --fail-on-findings.",
+			},
 		},
 		Suppression: cliSuppression{
 			InlineSameLine:  "checkmate:ignore",
@@ -182,11 +187,11 @@ func buildCLIManifest() cliManifest {
 			SharedDatabase:  "~/.checkmate/checkmate.db (read-only when present; opt out with --no-db)",
 		},
 		Integrations: cliIntegrations{
-			MCPServer:       "checkmate mcp serve",
+			MCPServer:       "checkmate mcp serve (includes checkmate_scan and checkmate_crypto_scan)",
 			MCPEphemeral:    "checkmate mcp serve --ephemeral",
-			LSPServer:       "checkmate lspServe",
+			LSPServer:       "checkmate lspServe (set CHECKMATE_LSP_CRYPTO_AUDIT=true for live PQC diagnostics)",
 			PreCommitHook:   "checkmate hook install",
-			PreCommitConfig: ".pre-commit-hooks.yaml (ids: checkmate-staged, checkmate-files, checkmate-tracked)",
+			PreCommitConfig: ".pre-commit-hooks.yaml (ids: checkmate-staged, checkmate-files, checkmate-tracked, checkmate-crypto)",
 		},
 		Commands: collectCommandSpecs(rootCmd),
 	}

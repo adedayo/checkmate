@@ -70,6 +70,20 @@ CheckMate can push `scan.completed` and `finding.detected` events to any externa
 
 Scan results can be exported in [SARIF 2.1.0](https://sarifweb.azurewebsites.net/) format, including `partialFingerprints`, enabling seamless ingestion into **GitHub Code Scanning**, enterprise SIEM dashboards, and vulnerability management platforms, with no middleware required.
 
+### ⚛️ Post-Quantum Cryptography (PQC) Inventory & CycloneDX 1.6 CBOM
+
+Audit codebases for quantum-vulnerable key exchange (HNDL), classical signatures, broken algorithms, and crypto-agility blockers across certificates/keys, lockfiles/Dockerfiles, Nginx/Terraform/Kubernetes TLS configs, and Go/Java/Python/JS/C/C# source code:
+
+```bash
+# Generate a CycloneDX 1.6 CBOM for compliance or Trawl private-repo import
+checkmate crypto scan --policy nist-ir-8547 --format cbom . > cbom.json
+
+# Gate CI against CNSA 2.0 with governed time-boxed migration waivers
+checkmate crypto scan --policy cnsa-2.0 --waivers pqc-waivers.yaml --min-severity high --fail-on-findings .
+```
+
+Available across CLI (`checkmate crypto scan`), Go SDK (`sdk.NewCryptoScanner`), MCP (`checkmate_crypto_scan`), pre-commit (`checkmate-crypto`), and LSP 3.17 (`CHECKMATE_LSP_CRYPTO_AUDIT=true`).
+
 ### 🔄 Automated Scheduled Scanning
 
 The CheckMate API server includes a built-in scheduler for **continuous, automated repository monitoring**. Security posture is not a point-in-time measurement; CheckMate keeps watching so you don't have to manually trigger audits.

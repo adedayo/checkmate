@@ -21,3 +21,11 @@
   language: system
   pass_filenames: false
   stages: [pre-push]
+
+- id: checkmate-crypto
+  name: CheckMate PQC crypto audit
+  description: Audit codebase cryptography for non-PQC key exchange, broken algorithms, and crypto-agility regressions
+  entry: checkmate crypto scan --min-severity high --fail-on-findings
+  language: system
+  pass_filenames: true
+  stages: [pre-commit, pre-push]

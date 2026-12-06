@@ -17,6 +17,7 @@ import (
 
 	"github.com/adedayo/checkmate/pkg/core/diagnostics"
 	"github.com/adedayo/checkmate/pkg/core/util"
+	crypto "github.com/adedayo/checkmate/pkg/plugin/crypto-inventory"
 	secrets "github.com/adedayo/checkmate/pkg/plugin/secrets-finder/pkg"
 	"github.com/adedayo/checkmate/pkg/store"
 )
@@ -29,6 +30,8 @@ type ServerOptions struct {
 	ExclusionProvider    diagnostics.ExclusionProvider
 	Store                store.PlatformStore
 	DisableWorkspaceScan bool
+	EnableCryptoAudit    bool
+	CryptoPolicy         string
 	Debounce             time.Duration
 	Version              string
 }
@@ -693,18 +696,66 @@ func (s *Server) scanDocument(ctx context.Context, filePath, content string) []D
 		raw = append(raw, d)
 	}
 
-	if len(raw) == 0 {
-		return []Diagnostic{}
+	if len(raw) > 0 {
+		raw = diagnostics.SubsumeOverlapping(raw)
+		diagnostics.SortDiagnosticsCanonically(raw)
 	}
-
-	raw = diagnostics.SubsumeOverlapping(raw)
-	diagnostics.SortDiagnosticsCanonically(raw)
 
 	out := make([]Diagnostic, 0, len(raw))
 	for _, d := range raw {
 		out = append(out, convertDiagnostic(d, filePath))
 	}
+
+	if s.cryptoAuditEnabled() {
+		policy, err := crypto.ParsePolicyProfile(s.opts.CryptoPolicy)
+		if err != nil {
+			policy = crypto.PolicyNISTIR8547
+		}
+		_, cryptoFindings := crypto.ScanBytes(filePath, []byte(content), policy)
+		for _, cf := range cryptoFindings {
+			out = append(out, convertCryptoFinding(cf))
+		}
+	}
+
 	return out
+}
+
+func (s *Server) cryptoAuditEnabled() bool {
+	if s.opts.EnableCryptoAudit {
+		return true
+	}
+	v := strings.ToLower(strings.TrimSpace(os.Getenv("CHECKMATE_LSP_CRYPTO_AUDIT")))
+	return v == "1" || v == "true" || v == "yes"
+}
+
+func convertCryptoFinding(cf crypto.CryptoFinding) Diagnostic {
+	line := cf.Line - 1
+	if line < 0 {
+		line = 0
+	}
+	sev := SeverityInformation
+	switch cf.Severity {
+	case crypto.SeverityCritical, crypto.SeverityHigh:
+		sev = SeverityError
+	case crypto.SeverityMedium:
+		sev = SeverityWarning
+	}
+	msg := fmt.Sprintf("[%s / %s] %s. %s Fix: %s",
+		cf.Algorithm, cf.ThreatCategory, cf.Title, cf.Description, cf.Remediation)
+	return Diagnostic{
+		Range: Range{
+			Start: Position{Line: line, Character: 0},
+			End:   Position{Line: line, Character: 120},
+		},
+		Severity: sev,
+		Code:     cf.RuleID,
+		Source:   diagnosticSource + " PQC",
+		Message:  msg,
+		Data: &DiagnosticData{
+			FindingID: cf.ID,
+			RuleID:    cf.RuleID,
+		},
+	}
 }
 
 func (s *Server) rescanAllOpenDocuments() {

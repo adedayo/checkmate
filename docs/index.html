@@ -599,6 +599,18 @@
             <li>Importable Go SDK (<code>pkg/sdk</code>) with <code>ScanPathWithReport</code> &amp; GitHub Action</li>
           </ul>
         </div>
+        <div class="card">
+          <div class="card-icon green">PQC</div>
+          <h3>PQC Crypto Inventory &amp; CycloneDX 1.6 CBOM</h3>
+          <p>Audit codebases for non-PQC cryptography across artifacts, dependencies, TLS/IaC configs, and Go/Java/Python/JS/C/C# source code.</p>
+          <ul>
+            <li><code>checkmate crypto scan --format cbom .</code>: emits CycloneDX 1.6 CBOM for Trawl ingestion &amp; compliance</li>
+            <li>Evaluates against <code>nist-ir-8547</code>, <code>cnsa-2.0</code>, and <code>ncsc-uk</code> policies</li>
+            <li>Tiered precision: X.509/PEM/SSH parser, lockfiles/Nginx/Terraform, and prefiltered Go AST + polyglot analyzers</li>
+            <li>Time-boxed governed PQC migration waivers (<code>--waivers</code>) &amp; SARIF 2.1.0 CI gating</li>
+            <li>In-editor PQC diagnostics via <code>CHECKMATE_LSP_CRYPTO_AUDIT=true</code> &amp; MCP <code>checkmate_crypto_scan</code></li>
+          </ul>
+        </div>
       </div>
 
       <div style="margin-top: 32px;" class="media-frame">
@@ -668,6 +680,10 @@
             <div class="tool-item">
               <code>checkmate_export_sanitised</code>
               <p>Export sanitised <code>json</code>, <code>sarif</code>, <code>csv</code>, <code>pdf</code>, or a committable <code>.checkmate.yaml</code> policy.</p>
+            </div>
+            <div class="tool-item">
+              <code>checkmate_crypto_scan</code>
+              <p>Inventory codebase cryptography across certs, lockfiles, TLS/IaC configs, and source code against <code>nist-ir-8547</code>, <code>cnsa-2.0</code>, or <code>ncsc-uk</code> with optional CycloneDX 1.6 CBOM output.</p>
             </div>
           </div>
         </div>
@@ -874,6 +890,13 @@ checkmate api --port 17283 --data-path ~/.checkmate
               <td><span class="badge badge-yes">Preview &amp; Persist</span></td>
               <td><span class="badge badge-yes">/v1/exceptions</span></td>
               <td><span class="badge badge-yes">Full UI &amp; Audit</span></td>
+            </tr>
+            <tr>
+              <td>PQC Crypto Inventory &amp; CycloneDX CBOM</td>
+              <td><span class="badge badge-yes">crypto scan --format cbom</span></td>
+              <td><span class="badge badge-yes">checkmate_crypto_scan</span></td>
+              <td><span class="badge badge-opt">Go SDK + CLI</span></td>
+              <td><span class="badge badge-opt">Via Trawl CBOM import</span></td>
             </tr>
           </tbody>
         </table>
